@@ -322,7 +322,7 @@ public class CBackgroundController : MonoBehaviour
                 {
                     if(leftMostEdgeX <= LeftLimit)
                     {
-                        Debug.Log($"{leftMostEdgeX}/{LeftLimit}L");
+                        //Debug.Log($"{leftMostEdgeX}/{LeftLimit}L");
                         break;
                     }
                 }
@@ -331,7 +331,7 @@ public class CBackgroundController : MonoBehaviour
                 {
                     if (rightMosEdgeX >= RightLimit)
                     {
-                        Debug.Log($"{rightMosEdgeX}/{RightLimit}R");
+                        //Debug.Log($"{rightMosEdgeX}/{RightLimit}R");
                         break;
                     }
                 }

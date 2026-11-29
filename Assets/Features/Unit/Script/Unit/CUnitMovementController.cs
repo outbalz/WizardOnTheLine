@@ -117,6 +117,10 @@ public class CUnitMovementController : MonoBehaviour
     private async UniTask MoveToAsync(float targtX, CancellationToken ct)
     {
         await UniTask.Yield();
+        if(ct.IsCancellationRequested)
+        {
+            return;
+        }
 
         float distance = targtX - transform.position.x;
         while (Mathf.Abs(distance) > 0.01f)
