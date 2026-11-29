@@ -311,6 +311,12 @@ public class CUnitStateContoller : MonoBehaviour
             }
 
             await UniTask.Yield();
+
+            if (ct.IsCancellationRequested)
+            {
+                CarryOutOder();
+                return;
+            }
         }
 
         _unitController.Movement.CancelMoveOder();
