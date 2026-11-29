@@ -4392,6 +4392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CBackgroundController
   _cam: {fileID: 519420031}
+  _cineCam: {fileID: 1462213654}
   _backgroundLayers:
   - _speedMutiplier: 0.8
     _segments:
@@ -4415,7 +4416,7 @@ MonoBehaviour:
     - {fileID: 1461319058}
     HalfWitdth: 0
     SegmentWitdth: 0
-  - _speedMutiplier: 0
+  - _speedMutiplier: 0.1
     _segments:
     - {fileID: 749048685}
     - {fileID: 433284505}
@@ -11890,10 +11891,10 @@ RectTransform:
   - {fileID: 244246895}
   m_Father: {fileID: 1039173623}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -666.17, y: -491.46}
-  m_SizeDelta: {x: 517.65, y: 27.08}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 293.83002, y: 48.54001}
+  m_SizeDelta: {x: 517.65, y: 27.080017}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1222340816
 MonoBehaviour:
@@ -11942,7 +11943,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 0.5
+  m_Value: 0
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
@@ -11991,7 +11992,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5.0000305, y: 0}
+  m_AnchoredPosition: {x: -5, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1260383006
@@ -12956,7 +12957,7 @@ MonoBehaviour:
     AmplitudeGain: 5
     FrequencyGain: 5
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: -802.6376, y: 23.914001, z: -129.17175}
 --- !u!1 &1474504766
 GameObject:
   m_ObjectHideFlags: 0

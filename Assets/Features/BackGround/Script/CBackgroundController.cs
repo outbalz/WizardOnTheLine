@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 
 [System.Serializable]
@@ -20,6 +21,7 @@ public class CBackgroundController : MonoBehaviour
 
     #region inspector
     [SerializeField] private Camera _cam;
+    [SerializeField] private CinemachineCamera _cineCam;
 
     [SerializeField] private List<CBackgroundLayer> _backgroundLayers = new List<CBackgroundLayer>();
 
@@ -79,7 +81,6 @@ public class CBackgroundController : MonoBehaviour
 
     private float GetCamLeftEdgeX()
     {
-
         float z = Mathf.Abs(_cam.transform.position.z - transform.position.z);
 
         Vector3 w = _cam.ViewportToWorldPoint(new(0f, 0.5f, z));
@@ -131,10 +132,132 @@ public class CBackgroundController : MonoBehaviour
         return leftMost;
     }
 
+    /*
     private void UpdateLoop(float moveAmount)
     {
         float camLeftX = GetCamLeftEdgeX();
         float camRightX = GetCamRightEdgeX();
+
+        float leftLimit = camLeftX - _extraBuffer;
+        float rightLimit = camRightX + _extraBuffer;
+
+        for (int i = 0; i < _backgroundLayers.Count; i++)
+        {
+            CBackgroundLayer layer = _backgroundLayers[i];
+            List<Transform> segments = layer.Segments;
+
+            if (segments.Count == 0)
+            {
+                continue;
+            }
+
+            float relativeMoveAount = moveAmount * (layer.SpeedMutiplier - 1f);
+
+            if (Mathf.Abs(relativeMoveAount) < 0.00001f)
+            {
+                continue;
+            }
+
+            float halfWidth = layer.HalfWitdth;
+
+
+            int loopCount = 0;
+
+            segments.Sort((a, b) => a.position.x.CompareTo(b.position.x));
+
+            while (true)
+            {
+                loopCount++;
+
+
+                float rightMostEdge = segments[segments.Count - 1].position.x + halfWidth;
+                float leftMostEdge = segments[0].position.x - halfWidth;
+
+                if (relativeMoveAount < 0f)
+                {
+
+                    for (int j = 0; j < segments.Count; j++)
+                    {
+                        Transform seg = segments[j];
+
+                        if (seg.position.x + halfWidth >= leftLimit)
+                        {
+                            break;
+                        }
+
+                        Vector3 p = seg.position;
+
+                        p.x = rightMostEdge + halfWidth - _overlap;
+
+                        seg.position = p;
+
+                        rightMostEdge = p.x + halfWidth;
+                    }
+                }
+
+                else
+                {
+
+                    for (int j = segments.Count - 1; j >= 0; j--)
+                    {
+                        Transform seg = segments[j];
+
+                        if (seg.position.x - halfWidth <= rightLimit)
+                        {
+                            break;
+                        }
+
+                        Vector3 p = seg.position;
+
+                        p.x = leftMostEdge - halfWidth + _overlap;
+
+                        seg.position = p;
+
+                        leftMostEdge = p.x - halfWidth;
+                    }
+                }
+                 
+                segments.Sort((a, b) => a.position.x.CompareTo(b.position.x));
+
+                rightMostEdge = segments[segments.Count - 1].position.x + halfWidth;
+                leftMostEdge = segments[0].position.x - halfWidth;
+
+                if (relativeMoveAount < 0)
+                {
+                    if (rightMostEdge >= rightLimit)
+                    {
+                        break;
+                    }
+                }
+
+                else
+                {
+                    if (leftMostEdge <= leftLimit)
+                    {
+                        break;
+                    }
+                }
+
+                if (loopCount >= 100)
+                {
+                    Debug.LogWarning("!!!!!");
+                    break;
+                }
+            }
+        }
+    }
+
+    */
+    private void UpdateLoop(float moveAmount)
+    {
+        /*
+        float camLeftX = GetCamLeftEdgeX();
+        float camRightX = GetCamRightEdgeX();
+        */
+        float halfCamWidth = _cam.orthographicSize * _cam.aspect;
+
+        float camLeftX = _cineCam.transform.position.x - halfCamWidth;
+        float camRightX = _cineCam.transform.position.x + halfCamWidth;
 
         float LeftLimit = camLeftX - _extraBuffer;
         float RightLimit = camRightX + _extraBuffer;
@@ -144,47 +267,84 @@ public class CBackgroundController : MonoBehaviour
 
             float relativeMoveAount = moveAmount * (_backgroundLayers[i].SpeedMutiplier -1);
 
-            if (Mathf.Abs(relativeMoveAount) < 0.00001f)
+            if (Mathf.Abs(moveAmount) < 0.00001f)
             {
                 continue;
             }
 
-            for (int j = 0; j < _backgroundLayers[i].Segments.Count; j++)
+            int loopCount = 0;
+
+            while (true)
             {
-                Transform seg = _backgroundLayers[i].Segments[j];
+                loopCount++;
 
-                float segRightEdgeX = seg.position.x + _backgroundLayers[i].HalfWitdth;
-                float segLeftEdgeX = seg.position.x - _backgroundLayers[i].HalfWitdth;
+                float rightMosEdgeX = GetRightMostEdgeX(_backgroundLayers[i]);
+                float leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
 
-                if (relativeMoveAount < 0 && segRightEdgeX < LeftLimit)
+                for (int j = 0; j < _backgroundLayers[i].Segments.Count; j++)
                 {
-                    float rightMosEdgeX = GetRightMostEdgeX(_backgroundLayers[i]);
-                    Vector3 p = seg.position;
+                    Transform seg = _backgroundLayers[i].Segments[j];
 
-                    p.x = rightMosEdgeX + _backgroundLayers[i].HalfWitdth - _overlap;
+                    float segRightEdgeX = seg.position.x + _backgroundLayers[i].HalfWitdth;
+                    float segLeftEdgeX = seg.position.x - _backgroundLayers[i].HalfWitdth;
 
-                    seg.position = p;
+                    if (relativeMoveAount < 0 && segRightEdgeX < LeftLimit)
+                    {
+                        rightMosEdgeX = GetRightMostEdgeX(_backgroundLayers[i]);
+                        Vector3 p = seg.position;
 
-                    rightMosEdgeX = p.x + _backgroundLayers[i].HalfWitdth;
-                    //leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
+                        p.x = rightMosEdgeX + _backgroundLayers[i].HalfWitdth - _overlap;
+
+                        seg.position = p;
+
+                        rightMosEdgeX = p.x + _backgroundLayers[i].HalfWitdth;
+                        //leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
+                    }
+
+                    if (relativeMoveAount > 0 && segLeftEdgeX > RightLimit)
+                    {
+                        leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
+                        Vector3 p = seg.position;
+
+                        p.x = leftMostEdgeX - _backgroundLayers[i].HalfWitdth + _overlap;
+
+                        seg.position = p;
+
+                        leftMostEdgeX = p.x - _backgroundLayers[i].HalfWitdth;
+                    }
+
                 }
 
-                if (relativeMoveAount > 0 && segLeftEdgeX > RightLimit)
+                rightMosEdgeX = GetRightMostEdgeX(_backgroundLayers[i]);
+                leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
+
+                if(moveAmount < 0)
                 {
-                    float leftMostEdgeX = GetLeftMostEdgeX(_backgroundLayers[i]);
-                    Vector3 p = seg.position;
+                    if(leftMostEdgeX <= LeftLimit)
+                    {
+                        Debug.Log($"{leftMostEdgeX}/{LeftLimit}L");
+                        break;
+                    }
+                }
 
-                    p.x = leftMostEdgeX - _backgroundLayers[i].HalfWitdth + _overlap;
+                else if (moveAmount > 0)
+                {
+                    if (rightMosEdgeX >= RightLimit)
+                    {
+                        Debug.Log($"{rightMosEdgeX}/{RightLimit}R");
+                        break;
+                    }
+                }
 
-                    seg.position = p;
 
-                    leftMostEdgeX = p.x - _backgroundLayers[i].HalfWitdth;
+                if(loopCount >= 100)
+                {
+                    Debug.LogWarning("!!!!");
+                    break;
                 }
             }
         }
-
     }
-
     public void OnCameraMove(float amount)
     {
 

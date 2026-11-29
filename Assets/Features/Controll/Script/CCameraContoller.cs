@@ -73,6 +73,7 @@ public class CCameraContoller : CSingleton<CCameraContoller>
             _mapCamraSlider.SetValueWithoutNotify(_camera.transform.position.x);
         }
 
+        _lastCameraPos = _camera.transform.position;
         //BindAction();
 
     }
@@ -141,12 +142,15 @@ public class CCameraContoller : CSingleton<CCameraContoller>
         Vector2 mousePos = _mousePositionAction.Value;
         Vector3 pos = _camera.transform.position;
 
+        /*
         if (_lastCameraPos != pos)
         {
-            float moveAmount = _lastCameraPos.x - pos.x;
+            float moveAmount = pos.x  - _lastCameraPos.x;
             _bgController.OnCameraMove(moveAmount);
+            _mapCamraSlider.SetValueWithoutNotify(_camera.transform.position.x);
             Debug.Log(moveAmount);
         }
+        */
 
         if(mousePos.x >= Screen.width - _penArea)
         {
@@ -165,8 +169,26 @@ public class CCameraContoller : CSingleton<CCameraContoller>
             float moveAmount = pos.x - _camera.transform.position.x;
             _camera.transform.position = pos;
             _bgController.OnCameraMove(moveAmount);
+            _mapCamraSlider.SetValueWithoutNotify(_camera.transform.position.x);
+            _lastCameraPos = pos;
         }
 
+
+    }
+
+    private void LateUpdate()
+    {
+        
+        Vector3 pos = _camera.transform.position;
+        /*
+        */
+        if (_lastCameraPos != pos)
+        {
+            float moveAmount = pos.x  - _lastCameraPos.x;
+            _bgController.OnCameraMove(moveAmount);
+            _mapCamraSlider.SetValueWithoutNotify(_camera.transform.position.x);
+            Debug.Log(moveAmount);
+        }
         _lastCameraPos = pos;
     }
 
@@ -179,8 +201,8 @@ public class CCameraContoller : CSingleton<CCameraContoller>
     {
         if (!pause)
         {
-            _bgController.OnCameraMove(100);
-            _bgController.OnCameraMove(-100);
+            _bgController.OnCameraMove(10);
+            _bgController.OnCameraMove(-10);
         }
     }
 
@@ -189,7 +211,8 @@ public class CCameraContoller : CSingleton<CCameraContoller>
         float moveAmount = value - _camera.transform.position.x;
 
         _camera.transform.position = new Vector3(value, _camera.transform.position.y, _camera.transform.position.z);
-        _bgController.OnCameraMove(moveAmount);
+        
+        //_bgController.OnCameraMove(moveAmount);
     }
 
 }
