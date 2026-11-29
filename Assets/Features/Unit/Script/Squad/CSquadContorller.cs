@@ -234,6 +234,15 @@ public class CSquadContorller : MonoBehaviour
                     _squadMembers[i].SelectUint(false);
                 }
 
+                for (int i = CUnitSelectionController.Instance.SelectedSquad.Count-1; i >= 0 ; i--)
+                {
+                    if (CUnitSelectionController.Instance.SelectedSquad[i] == this)
+                    {
+                        CUnitSelectionController.Instance.SelectedSquad.RemoveAt(i);
+                        break;
+                    }
+                }
+
                 IsSelectable = false;
 
                 SelectSquad(false);

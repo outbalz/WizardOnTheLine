@@ -227,29 +227,26 @@ public class COptionMenuManager : CSingletonDontDstroyAtLoad<COptionMenuManager>
     }
 
 
-    /*
     public void SetMasterVolume(float level)
     {
-        level = Mathf.Log10(level) * 20f;
-        CSoundManager.Instance.SetMasterVolume(level);
-        CSoundManager.Instance.PlayCursorSound();
+        CSoundManager.SetMasterVolume(level);
+        //CSoundManager.Instance.PlayCursorSound();
     }
 
 
     public void SetSFXVolume(float level)
     {
-        level = Mathf.Log10(level) * 20f;
-        CSoundManager.Instance.SetSFXVolume(level);
-        CSoundManager.Instance.PlayCursorSound();
+        CSoundManager.SetSFXVolume(level);
+        //CSoundManager.Instance.PlayCursorSound();
     }
 
     public void SetBGMVolume(float level)
     {
-        level = Mathf.Log10(level) * 20f;
-        CSoundManager.Instance.SetBGMVolume(level);
-        CSoundManager.Instance.PlayCursorSound();
+        CSoundManager.SetBGMVolume(level);
+        //CSoundManager.Instance.PlayCursorSound();
     }
 
+    /*
     public void SetAmbienceVolume(float level)
     {
         level = Mathf.Log10(level) * 20f;

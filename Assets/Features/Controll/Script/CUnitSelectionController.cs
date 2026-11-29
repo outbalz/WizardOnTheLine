@@ -15,13 +15,16 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
     #region private var
     private readonly string _mousePositionActionName = "MousePosition";
     private readonly string _mouseClickActionName = "MouseClick";
+    private readonly string _shiftActionName = "Shift";
     private readonly string _unitTag = "Unit";
     private readonly string _makerTag = "SquadMarker";
 
     private CInputVectorActionData _mousePositionAction;
     private CInputActionData _mouseClickAction;
+    private CInputActionData _shiftAction;
     private Vector2 _mouseStartPosition;
     private Vector2 _mousePosition;
+    private bool _isShiftselecting = false;
     private bool _isBinded = false;
 
     private List<CSquadContorller> _selectedSquad = new List<CSquadContorller>();
@@ -30,7 +33,7 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
     #endregion
 
     #region property
-    public IReadOnlyList<CSquadContorller> SelectedSquad => _selectedSquad;
+    public List<CSquadContorller> SelectedSquad => _selectedSquad;
     public bool IsMouseOverUi = false;
     #endregion
 
@@ -93,6 +96,16 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
         {
             Debug.LogError($"Mouse click action '{_mouseClickActionName}' not found in InputActionMap.");
         }
+
+        if(CInputDispatcher.Instance.InputActionMap.TryGetValue(_shiftActionName, out _shiftAction))
+        {
+            BindAction();
+        }
+
+        else
+        {
+            Debug.LogError($"Shift action '{_shiftActionName}' not found in InputActionMap.");
+        }
     }
 
     private void OnEnable()
@@ -118,13 +131,15 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
             return;
         }
 
-        if (_mouseClickAction == null)
+        if (_mouseClickAction == null || _shiftAction == null)
         {
             return;
         }
 
         _mouseClickAction.OnStartedAction += OnClickStarted;
         _mouseClickAction.OnCanceledAction += OnClickCanceled;
+        _shiftAction.OnStartedAction += OnShiftStarted;
+        _shiftAction.OnCanceledAction += OnShiftCanceled;
 
         _isBinded = true;
     }
@@ -136,14 +151,16 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
             return;
         }
 
-        if (_mouseClickAction == null)
+        if (_mouseClickAction == null || _shiftAction == null)
         {
-            Debug.LogError("Mouse click action is not assigned.");
+            Debug.LogError("input action is not assigned.");
             return;
         }
         
         _mouseClickAction.OnStartedAction -= OnClickStarted;
         _mouseClickAction.OnCanceledAction -= OnClickCanceled;
+        _shiftAction.OnStartedAction -= OnShiftStarted;
+        _shiftAction.OnCanceledAction -= OnShiftCanceled;
 
         _isBinded = false;
     }
@@ -166,7 +183,7 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
             return;
         }
 
-        _mousePositionAction.OnPerformedAction += OnMousePosPerfomed;
+        //_mousePositionAction.OnPerformedAction += OnMousePosPerfomed;
         
         Vector2 mousePosition = _mousePositionAction.Value;
         Vector3 worldPosition = _camera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, _camera.nearClipPlane));
@@ -202,11 +219,13 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
             return;
         }
 
-        _mousePositionAction.OnPerformedAction -= OnMousePosPerfomed;
-
-        for (int i = 0; i < _selectedSquad.Count; i++)
+        //_mousePositionAction.OnPerformedAction -= OnMousePosPerfomed;
+        if (!_isShiftselecting)
         {
-            _selectedSquad[i].SelectSquad(false);
+            for (int i = 0; i < _selectedSquad.Count; i++)
+            {
+                _selectedSquad[i].SelectSquad(false);
+            }
         }
 
         Collider2D[] selectedColliders;
@@ -218,15 +237,18 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
                 return;
             }
 
-            ISquadReferance referance = _selectedSquad[0].SquadReferance;
+            ISquadReferance referance = _selectedSquad[_selectedSquad.Count-1].SquadReferance;
 
             Vector2 pointA = _camera.ViewportToWorldPoint(new Vector3(0, 0, 0));
             Vector2 pointB = _camera.ViewportToWorldPoint(new Vector3(1, 1, 0));
 
             selectedColliders = Physics2D.OverlapAreaAll(pointA, pointB, _selectableLayer);
 
-            _selectedSquad.Clear();
-            _selectedSquadHash.Clear();
+            if (!_isShiftselecting)
+            {
+                _selectedSquad.Clear();
+                _selectedSquadHash.Clear();
+            }
 
             for (int i = 0; i < selectedColliders.Length; i++)
             {
@@ -296,9 +318,11 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
 
         _lastClickTime = Time.time;
 
-        _selectedSquad.Clear();
-        _selectedSquadHash.Clear();
-
+        if (!_isShiftselecting)
+        {
+            _selectedSquad.Clear();
+            _selectedSquadHash.Clear();
+        }
 
         if (selectionSize < 0.1f)
         {
@@ -457,4 +481,22 @@ public class CUnitSelectionController : CSingleton<CUnitSelectionController>
         _selectBox.transform.position = center;
     }
 
+    private void OnShiftStarted()
+    {
+        _isShiftselecting = true;
+    }
+
+    private void OnShiftCanceled()
+    {
+        _isShiftselecting = false;
+    }
+
+
+    private void Update()
+    {
+        if (_selectBox.gameObject.activeSelf)
+        {
+            OnMousePosPerfomed();
+        }
+    }
 }

@@ -250,7 +250,7 @@ public class CMouseCommandController : CSingleton<CMouseCommandController>
     {
         IReadOnlyList<CSquadContorller> selecedSquad = CUnitSelectionController.Instance.SelectedSquad;
 
-        for (int i = 0; i < selecedSquad.Count; i++)
+        for (int i = selecedSquad.Count -1; i >= 0; i--)
         {
             selecedSquad[i].GiveOder(oder);
         }

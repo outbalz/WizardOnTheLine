@@ -2,9 +2,12 @@
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class CSoundManager : CSingletonDontDstroyAtLoad<CSoundManager>
 {
+    [SerializeField] private AudioMixer _audioMixer;
+
     private Dictionary<AudioSource, CancellationTokenSource> _audioSourcesCTSMap = new Dictionary<AudioSource, CancellationTokenSource>();
     private Queue<CancellationTokenSource> _soundRelrayCTS = new Queue<CancellationTokenSource>();
     private Dictionary<SOSoundRelay,float> _soundPlayTimeMap = new Dictionary<SOSoundRelay,float>();
@@ -146,6 +149,21 @@ public class CSoundManager : CSingletonDontDstroyAtLoad<CSoundManager>
         {
             cts.Cancel();
         }
+    }
+
+    public static void SetMasterVolume(float volume)
+    {
+        Instance._audioMixer.SetFloat("MasterVolume", Mathf.Log10(volume) * 20f);
+    }
+
+    public static void SetSFXVolume(float volume)
+    {
+        Instance._audioMixer.SetFloat("SFXVolume", Mathf.Log10(volume) * 20f);
+    }
+
+    public static void SetBGMVolume(float volume)
+    {
+        Instance._audioMixer.SetFloat("BGMVolume", Mathf.Log10(volume) * 20f);
     }
 }
 

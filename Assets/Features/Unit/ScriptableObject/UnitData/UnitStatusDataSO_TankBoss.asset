@@ -45,7 +45,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   _armorPiercing: 0
-  _weaponSound: {fileID: 0}
+  _weaponSound: {fileID: 11400000, guid: 14b93cb4e12907b4ba607818db208bb0, type: 2}
   _maxHp: 500
   _armor: 10
   _projectile: {fileID: 11400000, guid: 9244894d17dcdb64385710c222421cbb, type: 2}
