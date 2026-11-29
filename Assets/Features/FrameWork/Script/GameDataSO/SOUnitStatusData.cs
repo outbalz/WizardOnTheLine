@@ -6,6 +6,7 @@ public class SOUnitStatusData : SOGameData
     #region inspector
     [Header("Movement")]
 	[SerializeField, Min(0f)] private float _movementSpeed = 2.5f;
+    [SerializeField] private SOSoundRelay _footsetpSound;
 
     [Header("Weapon")]
     [SerializeField, Min(0f)] private float _weaponRange;
@@ -27,6 +28,7 @@ public class SOUnitStatusData : SOGameData
 
     #region property
     public float MovementSpeed => _movementSpeed;
+    public SOSoundRelay Footsteps => _footsetpSound;
     public float WeaponRange => _weaponRange;
     public float WeaponDamage => _weaponDamage;
     public float WeaponAimTimeMin => _weaponAimTimeMin;

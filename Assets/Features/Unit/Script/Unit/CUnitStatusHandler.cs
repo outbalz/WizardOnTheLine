@@ -13,6 +13,7 @@ public class CUnitStatusHandler : MonoBehaviour
     public SOUnitStatusData UnitStatusDataSO => _unitStatusDataSO;
 
     public float MovementSpeed => GetStatusValue(_unitStatusDataSO.MovementSpeed, "MovementSpeed");
+    public SOSoundRelay FootSteps => _unitStatusDataSO.Footsteps;
     public float WeaponRange => GetStatusValue(_unitStatusDataSO.WeaponRange, "WeaponRange");
     public float WeaponCoolDown => GetStatusValue(_unitStatusDataSO.WeaponCoolDown, "WeaponCoolDown");
     public float WeaponAimTime => GetWeaponAimTime();

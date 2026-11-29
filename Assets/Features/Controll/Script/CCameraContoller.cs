@@ -3,6 +3,7 @@ using System.Threading;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class CCameraContoller : CSingleton<CCameraContoller>
 {
@@ -13,12 +14,14 @@ public class CCameraContoller : CSingleton<CCameraContoller>
     [SerializeField] private float _minX;
     [SerializeField] private float _maxX;
     [SerializeField] private CBackgroundController _bgController;
+    [SerializeField] private Slider _mapCamraSlider;
     #endregion
 
     #region private var
     private readonly string _mousePositionActionName = "MousePosition";
 
     private CInputVectorActionData _mousePositionAction;
+    private Vector3 _lastCameraPos;
     //private bool _isBinded = false;
     #endregion
 
@@ -54,6 +57,20 @@ public class CCameraContoller : CSingleton<CCameraContoller>
         if(_bgController == null)
         {
             Debug.LogWarning("_bgController is not assigned.");
+        }
+
+        if (_mapCamraSlider == null)
+        {
+            Debug.LogWarning("_mapCamraSlider is not assigned.");
+        }
+
+        else
+        {
+            _mapCamraSlider.minValue = _minX;
+
+            _mapCamraSlider.maxValue = _maxX;
+
+            _mapCamraSlider.SetValueWithoutNotify(_camera.transform.position.x);
         }
 
         //BindAction();
@@ -124,6 +141,13 @@ public class CCameraContoller : CSingleton<CCameraContoller>
         Vector2 mousePos = _mousePositionAction.Value;
         Vector3 pos = _camera.transform.position;
 
+        if (_lastCameraPos != pos)
+        {
+            float moveAmount = _lastCameraPos.x - pos.x;
+            _bgController.OnCameraMove(moveAmount);
+            Debug.Log(moveAmount);
+        }
+
         if(mousePos.x >= Screen.width - _penArea)
         {
             pos.x += _senstivity * Time.unscaledDeltaTime;
@@ -142,11 +166,30 @@ public class CCameraContoller : CSingleton<CCameraContoller>
             _camera.transform.position = pos;
             _bgController.OnCameraMove(moveAmount);
         }
+
+        _lastCameraPos = pos;
     }
 
     public static void ShakeCamera(CinemachineImpulseSource impulseSource, float force)
     {
         impulseSource.GenerateImpulseWithForce(force);
+    }
+
+    private void OnApplicationPause(bool pause)
+    {
+        if (!pause)
+        {
+            _bgController.OnCameraMove(100);
+            _bgController.OnCameraMove(-100);
+        }
+    }
+
+    public void OnCamSliderChanged(float value)
+    {
+        float moveAmount = value - _camera.transform.position.x;
+
+        _camera.transform.position = new Vector3(value, _camera.transform.position.y, _camera.transform.position.z);
+        _bgController.OnCameraMove(moveAmount);
     }
 
 }

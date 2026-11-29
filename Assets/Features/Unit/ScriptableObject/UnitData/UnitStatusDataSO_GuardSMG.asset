@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: UnitStatusDataSO_GuardSMG
   _name: UnitStatusDataSO_GuardSMG
   _movementSpeed: 2.5
+  _footsetpSound: {fileID: 11400000, guid: a70043ae1bf9e994e80255fd01da1631, type: 2}
   _weaponRange: 5.5
   _weaponDamage: 4
   _weaponAimTimeMin: 0.1
@@ -53,6 +54,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _armorPiercing: 0
   _weaponSound: {fileID: 11400000, guid: 658e25c24f6b862459eb28805b1a22bc, type: 2}
   _maxHp: 50
+  _armor: 0
   _projectile: {fileID: 0}

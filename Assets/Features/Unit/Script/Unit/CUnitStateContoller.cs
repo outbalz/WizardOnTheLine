@@ -585,4 +585,9 @@ public class CUnitStateContoller : MonoBehaviour
     {
         _spriteRenderer.flipX = flipX;
     }
+
+    private void PlayFootsteps()
+    {
+        CSoundManager.PlaySoundRelay(_unitController.Status.FootSteps, transform.position);
+    }
 }

@@ -144,7 +144,7 @@ public class CBackgroundController : MonoBehaviour
 
             float relativeMoveAount = moveAmount * (_backgroundLayers[i].SpeedMutiplier -1);
 
-            if (Mathf.Abs(moveAmount) < 0.00001f)
+            if (Mathf.Abs(relativeMoveAount) < 0.00001f)
             {
                 continue;
             }

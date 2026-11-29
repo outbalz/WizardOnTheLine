@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: UnitStatusDataSO_RifleWizard
   _name: UnitStatusDataSO_RifleWizard
   _movementSpeed: 2.5
+  _footsetpSound: {fileID: 11400000, guid: a70043ae1bf9e994e80255fd01da1631, type: 2}
   _weaponRange: 10
   _weaponDamage: 10
   _weaponAimTimeMin: 0.5

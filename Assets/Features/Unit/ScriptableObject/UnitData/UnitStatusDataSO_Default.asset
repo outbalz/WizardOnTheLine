@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: UnitStatusDataSO_Default
   _name: UnitStatusDataSO_Default
   _movementSpeed: 2.5
+  _footsetpSound: {fileID: 11400000, guid: a70043ae1bf9e994e80255fd01da1631, type: 2}
   _weaponRange: 10
   _weaponDamage: 10
   _weaponAimTimeMin: 2
@@ -44,4 +45,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _armorPiercing: 0
+  _weaponSound: {fileID: 0}
   _maxHp: 50
+  _armor: 0
+  _projectile: {fileID: 0}
